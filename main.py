@@ -47,9 +47,7 @@ def main() -> None:
     sorted_stations = sorted(stations)
 
     for name in sorted_stations:
-        min_temperature = stations[name][0]
-        mean_temperature = stations[name][1]
-        max_temperature = stations[name][2]
+        min_temperature, mean_temperature, max_temperature = stations[name]
         print(f"{name};{min_temperature:.1f};"
               f"{mean_temperature:.1f};{max_temperature:.1f}")
 
