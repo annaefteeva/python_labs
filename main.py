@@ -1,7 +1,6 @@
 import argparse
 from pathlib import Path
 import sys
-import math
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -15,7 +14,7 @@ def main() -> None:
             for line in f:
                 line = line.strip()
                 name, temperature = line.split(";")
-                temperature = float(temperature)
+                temperature = int(temperature.replace(".", ""))
                 stats = stations.get(name)
 
                 if stats is None:
@@ -39,16 +38,22 @@ def main() -> None:
         return
 
     for stats in stations.values():
-        average_temperature = stats[1] / stats[3]
-        stats[1] = math.floor(average_temperature * 10 + 0.5) / 10
+        total = stats[1]
+        count = stats[3]
+
+        if total >= 0:
+            stats[1] = (total * 2 + count) // (2 * count)
+        else:
+            stats[1] = -((-total * 2 + count - 1) // (2 * count))
+
         stats.pop()
 
     sorted_stations = sorted(stations)
 
     for name in sorted_stations:
         min_temperature, mean_temperature, max_temperature = stations[name]
-        print(f"{name};{min_temperature:.1f};"
-              f"{mean_temperature:.1f};{max_temperature:.1f}")
+        print(f"{name};{min_temperature / 10:.1f};"
+              f"{mean_temperature / 10:.1f};{max_temperature / 10:.1f}")
 
 if __name__ == "__main__":
     main()
