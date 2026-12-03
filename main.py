@@ -38,11 +38,10 @@ def main() -> None:
         print("Не удалось открыть или прочитать файл", file=sys.stderr)
         return
 
-    for name in stations:
-        average_temperature = stations[name][1] / stations[name][3]
-        half_up_temperature = math.floor(average_temperature * 10 + 0.5) / 10
-        stations[name][1] = half_up_temperature
-        stations[name].pop(3)
+    for stats in stations.values():
+        average_temperature = stats[1] / stats[3]
+        stats[1] = math.floor(average_temperature * 10 + 0.5) / 10
+        stats.pop()
 
     sorted_stations = sorted(stations)
 
