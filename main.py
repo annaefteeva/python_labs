@@ -16,13 +16,20 @@ def main() -> None:
                 line = line.strip()
                 name, temperature = line.split(";")
                 temperature = float(temperature)
-                if name not in stations:
+                stats = stations.get(name)
+
+                if stats is None:
                     stations[name] = [temperature, temperature, temperature, 1]
                 else:
-                    stations[name][0] = min(stations[name][0], temperature)
-                    stations[name][1] = stations[name][1] + temperature
-                    stations[name][2] = max(stations[name][2], temperature)
-                    stations[name][3] += 1
+                    if temperature < stats[0]:
+                        stats[0] = temperature
+
+                    stats[1] += temperature
+
+                    if temperature > stats[2]:
+                        stats[2] = temperature
+
+                    stats[3] += 1
     except FileNotFoundError:
         print("Файл не найден", file=sys.stderr)
         return
