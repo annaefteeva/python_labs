@@ -1,34 +1,69 @@
 import argparse
 from pathlib import Path
 import sys
+from multiprocessing import Pool
+
+
+def process_part(args):
+    path, start, end = args
+    stations = dict()
+
+    with open(path, "rb") as f:
+        f.seek(start)
+        position = start
+
+        while position < end:
+            line = f.readline()
+            if not line:
+                break
+
+            position += len(line)
+            name, temperature = line.strip().split(b";")
+            temperature = int(temperature.replace(b".", b""))
+
+            stats = stations.get(name)
+
+            if stats is None:
+                stations[name] = [temperature, temperature, temperature, 1]
+            else:
+                if temperature < stats[0]:
+                    stats[0] = temperature
+
+                stats[1] += temperature
+
+                if temperature > stats[2]:
+                    stats[2] = temperature
+
+                stats[3] += 1
+
+    return stations
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
 
-    stations = dict()
-
     try:
-        with open(args.path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                name, temperature = line.split(";")
-                temperature = int(temperature.replace(".", ""))
-                stats = stations.get(name)
+        with open(args.path, "rb") as f:
+            size = f.seek(0, 2)
+            boundaries = [0]
 
-                if stats is None:
-                    stations[name] = [temperature, temperature, temperature, 1]
-                else:
-                    if temperature < stats[0]:
-                        stats[0] = temperature
+            for i in range(1, 4):
+                f.seek(size * i // 4)
+                f.readline()
+                boundaries.append(f.tell())
 
-                    stats[1] += temperature
+            boundaries.append(size)
 
-                    if temperature > stats[2]:
-                        stats[2] = temperature
+        parts = [
+            (args.path, boundaries[i], boundaries[i + 1])
+            for i in range(4)
+        ]
 
-                    stats[3] += 1
+        with Pool(4) as pool:
+            results = pool.map(process_part, parts)
+
     except FileNotFoundError:
         print("Файл не найден", file=sys.stderr)
         return
@@ -36,6 +71,20 @@ def main() -> None:
     except OSError:
         print("Не удалось открыть или прочитать файл", file=sys.stderr)
         return
+
+    stations = dict()
+
+    for result in results:
+        for name, stats in result.items():
+            current = stations.get(name)
+
+            if current is None:
+                stations[name] = stats
+            else:
+                current[0] = min(current[0], stats[0])
+                current[1] += stats[1]
+                current[2] = max(current[2], stats[2])
+                current[3] += stats[3]
 
     for stats in stations.values():
         total = stats[1]
@@ -48,12 +97,14 @@ def main() -> None:
 
         stats.pop()
 
-    sorted_stations = sorted(stations)
-
-    for name in sorted_stations:
+    for name in sorted(stations):
         min_temperature, mean_temperature, max_temperature = stations[name]
-        print(f"{name};{min_temperature / 10:.1f};"
-              f"{mean_temperature / 10:.1f};{max_temperature / 10:.1f}")
+
+        print(f"{name.decode('utf-8')};"
+              f"{min_temperature / 10:.1f};"
+              f"{mean_temperature / 10:.1f};"
+              f"{max_temperature / 10:.1f}")
+
 
 if __name__ == "__main__":
     main()
