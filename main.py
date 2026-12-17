@@ -18,8 +18,10 @@ def process_part(args):
                 break
 
             position += len(line)
-            name, temperature = line.strip().split(b";")
-            temperature = int(temperature.replace(b".", b""))
+            separator = line.find(b";")
+            name = line[:separator]
+            raw = line[separator + 1:]
+            temperature = int(raw.replace(b".", b""))
 
             stats = stations.get(name)
 
