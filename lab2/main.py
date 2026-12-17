@@ -77,30 +77,10 @@ def main() -> None:
             if current is None:
                 stations[name] = stats
             else:
-                current[0] = min(current[0], stats[0])
-                current[1] += stats[1]
-                current[2] = max(current[2], stats[2])
-                current[3] += stats[3]
-
-    for stats in stations.values():
-        total = stats[1]
-        count = stats[3]
-
-        if total >= 0:
-            stats[1] = (total * 2 + count) // (2 * count)
-        else:
-            stats[1] = -((-total * 2 + count - 1) // (2 * count))
-
-        stats.pop()
+                current.merge(stats)
 
     for name in sorted(stations):
-        min_temperature, mean_temperature, max_temperature = stations[name]
-
-        print(f"{name.decode('utf-8')};"
-              f"{min_temperature / 10:.1f};"
-              f"{mean_temperature / 10:.1f};"
-              f"{max_temperature / 10:.1f}")
-
+        print(f"{name.decode('utf-8')};{stations[name]}")
 
 if __name__ == "__main__":
     main()
