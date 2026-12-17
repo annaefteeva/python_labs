@@ -38,8 +38,9 @@ def process_part(args):
 
     return stations
 
-
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
