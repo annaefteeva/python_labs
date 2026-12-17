@@ -26,17 +26,10 @@ def process_part(args):
             stats = stations.get(name)
 
             if stats is None:
-                stations[name] = [temperature, temperature, temperature, 1]
-            else:
-                if temperature < stats[0]:
-                    stats[0] = temperature
+                stats = StationStats()
+                stations[name] = stats
 
-                stats[1] += temperature
-
-                if temperature > stats[2]:
-                    stats[2] = temperature
-
-                stats[3] += 1
+            stats.update(temperature)
 
     return stations
 
